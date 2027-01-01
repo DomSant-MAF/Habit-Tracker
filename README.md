@@ -16,10 +16,23 @@ Install it before you add any habits. Safari and the installed app keep separate
 | --- | --- |
 | Days each week | Exercise 3 days a week |
 | Times each month | Call family twice a month |
-| Total for the year | Read 24 books |
+| Books in the year | Finish 50 books |
+| Pages | Read 20 pages a day, or any number a week, month or year |
+| Total for the year | Run 500 km |
 | Avoid or limit | No more than 2 takeaways a week, or none at all |
 
 Your total so far is compared with where you should be by today, so a strong week makes up for a weak one. "Slightly behind" means within 15% of the pace, or one short. For things you avoid, only log when it happens: a day with nothing logged counts as a success. Goals carry on into the next year with a fresh count.
+
+## Reading
+
+Tap **Log reading**, choose a book, and enter the page you started on and the page you finished on. The next time, the start page is filled in for you. Use **Add another** to log several books. When you reach the last page or tick **I finished this book**, it counts towards your goal for books in the year and goes on your bookshelf.
+
+## Points, streaks and badges
+
+- Each habit has its own streak, counted in its own period: an "Exercise 3 days a week" streak grows by one each week you manage 3 days. Yearly goals count each month you finish on pace.
+- Meeting a goal earns points: 2 for a day, 10 for a week and 40 for a month. Each one in a row earns 10% more, up to double. Reaching a yearly goal earns 100.
+- Every 4 in a row (7 for daily goals) earns a streak saver, which is used automatically if you miss. You can hold 2.
+- Points lead to levels, and milestones earn badges. Missing never takes points away.
 
 ## Your data
 
@@ -41,6 +54,8 @@ Later changes to `docs` on `main` are published automatically. Installed copies 
 Plain HTML, CSS and JavaScript in `docs/`, with no build step or dependencies.
 
 - `logic.js`: pace calculations
+- `game.js`: reading, streaks, points and badges
+- `rewards.js`: the Rewards screen, bookshelf and celebrations
 - `store.js`: saving on the device
 - `app.js`: the screens
 - `sw.js`: the offline copy

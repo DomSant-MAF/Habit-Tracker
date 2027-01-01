@@ -1,7 +1,7 @@
 // Keeps a full copy of the app on the device so it opens without a connection.
 // The next two lines are written by scripts/stamp.mjs.
-const VERSION = 'bd276ecf6d91';
-const FILES = ["app.js","icons/180.png","icons/192.png","icons/512.png","index.html","logic.js","manifest.webmanifest","store.js","style.css"];
+const VERSION = '08f91230f51f';
+const FILES = ["app.js","game.js","icons/180.png","icons/192.png","icons/512.png","index.html","logic.js","manifest.webmanifest","rewards.js","store.js","style.css"];
 const CACHE = 'habits-' + VERSION;
 
 self.addEventListener('install', e => e.waitUntil((async () => {

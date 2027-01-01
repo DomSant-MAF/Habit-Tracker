@@ -2,13 +2,13 @@
   color-scheme: light dark;
   --bg: #f3f6f7; --panel: #fff; --ink: #14272e; --muted: #56686f; --line: #d5dee1;
   --empty: #e3eaec; --off: #f0f4f5; --accent: #0b6e75; --on-accent: #fff;
-  --warn: #8f5a00; --bad: #b3362b;
+  --warn: #8f5a00; --bad: #b3362b; --flame: #b04208; --gold: #f2b63c;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0f1a1e; --panel: #17262b; --ink: #e6eff1; --muted: #9db0b6; --line: #2c4047;
     --empty: #263940; --off: #1b2c32; --accent: #5cc4c9; --on-accent: #0b2023;
-    --warn: #e9b259; --bad: #f28b7f;
+    --warn: #e9b259; --bad: #f28b7f; --flame: #ffa466; --gold: #f2b63c;
   }
 }
 * { box-sizing: border-box; }
@@ -80,4 +80,39 @@ form label > input, form label > select { display: block; width: 100%; margin-to
 .fields { flex-wrap: nowrap; align-items: end; } .fields label { flex: 1; min-width: 0; }
 #kindHint { margin-top: 8px; }
 .actions { margin-top: 20px; justify-content: flex-end; }
+ul { list-style: none; margin: 0; padding: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.flame { color: var(--flame); font-weight: 650; }
+#points { margin-top: 2px; font-weight: 600; }
+.journey { grid-column: 1 / -1; order: 2; }
+.journey .pace { margin: 8px 0 6px; }
+.flag { position: absolute; top: 2px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--panel); }
+.flag.won { background: var(--gold); }
+.bits { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; }
+.shelf { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 3px; margin: 10px 0; }
+.shelf i { width: 11px; border-radius: 2px 2px 0 0; box-shadow: 0 3px 0 var(--line); }
+.shelf .gap { height: 26px; border: 1px dashed var(--line); border-bottom: 0; }
+.c0 { background: #0f8288; } .c1 { background: #e0a32e; } .c2 { background: #e4674f; } .c3 { background: #5a7fc0; } .c4 { background: #8c6bb1; }
+.reading li, .streaks li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.reading li:first-child, .streaks li:first-child { border: 0; }
+.reading ul + h2 { margin-top: 14px; }
+.reading strong, .streaks strong { overflow-wrap: anywhere; }
+.streaks .flame, .streaks li > .muted { flex: none; }
+.grow { flex: 1; min-width: 0; }
+.pace.thin { height: 6px; margin: 6px 0 2px; }
+.level .points { margin-top: 6px; } .level .points strong { font-size: 2rem; line-height: 1.1; }
+.level h2 { font-size: 1.5rem; }
+#view-rewards { margin-top: 18px; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 18px 12px; margin-top: 14px; }
+.badges li { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.medal { display: grid; place-items: center; width: 60px; height: 60px; margin-bottom: 6px; border-radius: 50%; font-size: 1.7rem; background: color-mix(in srgb, var(--gold) 28%, var(--panel)); border: 2px solid var(--gold); }
+.locked .medal { filter: grayscale(1); opacity: .45; border-color: var(--line); background: var(--empty); }
+.plain li { padding: 4px 0; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+form .check > input { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--accent); }
+#cheer { position: fixed; z-index: 2; left: 50%; bottom: calc(72px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(420px, calc(100vw - 32px)); padding: 12px 18px; border-radius: 12px; background: var(--ink); color: var(--bg); text-align: center; pointer-events: none; }
+#cheer.big { border: 2px solid var(--gold); } #cheer.big strong { font-size: 1.15rem; }
+.confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.confetti i { position: absolute; top: -16px; width: 9px; height: 14px; border-radius: 2px; animation: fall 2s ease-in both; }
+@keyframes fall { to { transform: translate(var(--drift), 105vh) rotate(var(--spin)); } }
 @media (max-width: 480px) { .habit:has(.amount), .habit:has(.later) { grid-template-columns: 1fr; } .amount input { flex: 1; } .habit:has(.amount) .logger, .habit .later { grid-row: auto; order: 1; } header.row { flex-wrap: nowrap; align-items: start; } #add { flex: none; } h1 { font-size: 1.5rem; } .bars text { font-size: 19px; } }

@@ -15,7 +15,7 @@
 <body>
 <main>
   <header class="row between">
-    <div><h1 id="headline">Habit Tracker</h1><p class="muted" id="subhead"></p></div>
+    <div><h1 id="headline">Habit Tracker</h1><p class="muted" id="subhead"></p><p id="points" class="muted" hidden></p></div>
     <button class="primary" id="add" aria-label="Add a habit">Add habit</button>
   </header>
   <p id="notice" class="bad" role="alert" hidden></p>
@@ -46,6 +46,8 @@
     <div id="charts"></div>
   </section>
 
+  <section id="view-rewards" hidden></section>
+
   <section id="view-settings" hidden>
     <div class="card">
       <h2>Backup</h2>
@@ -62,8 +64,39 @@
 </main>
 
 <nav aria-label="Main">
-  <button data-view="today">Today</button><button data-view="progress">Progress</button><button data-view="settings">Settings</button>
+  <button data-view="today">Today</button><button data-view="progress">Progress</button><button data-view="rewards">Rewards</button><button data-view="settings">Settings</button>
 </nav>
+
+<div id="cheer" role="status" hidden></div>
+
+<dialog id="readDlg" aria-labelledby="readTitle">
+  <form id="readForm">
+    <h2 id="readTitle">Log reading</h2>
+    <p class="muted" id="readDay"></p>
+    <p class="good" id="readSaved" role="status"></p>
+    <label>Book<select name="book"></select></label>
+    <div id="newBook">
+      <label>Title<input name="title" required maxlength="100" autocomplete="off"></label>
+      <label>Pages in the book (optional)<input name="total" type="number" min="1" max="100000" step="1" inputmode="numeric"></label>
+    </div>
+    <div class="row fields">
+      <label>Start page<input name="from" type="number" min="1" step="1" inputmode="numeric"></label>
+      <label>Finish page<input name="to" type="number" min="1" step="1" inputmode="numeric"></label>
+    </div>
+    <p class="muted" id="readCount" aria-live="polite"></p>
+    <label class="check"><input type="checkbox" name="fin"> I finished this book</label>
+    <div class="row actions"><button type="button" id="readCancel">Cancel</button><button value="more">Add another</button><button class="primary" value="done">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="bookDlg" aria-labelledby="bookTitle">
+  <form id="bookForm" method="dialog">
+    <h2 id="bookTitle">Edit book</h2>
+    <label>Title<input name="title" required maxlength="100" autocomplete="off"></label>
+    <label>Pages in the book (optional)<input name="total" type="number" max="100000" step="1" inputmode="numeric"></label>
+    <div class="row actions"><button type="button" class="quiet bad" id="bookDelete">Delete</button><button type="button" id="bookCancel">Cancel</button><button class="primary">Save</button></div>
+  </form>
+</dialog>
 
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <form id="form" method="dialog">
@@ -75,6 +108,8 @@
       <select name="kind">
         <option value="days">Do it on some days each week</option>
         <option value="times">Do it some times each month</option>
+        <option value="books">Finish a number of books in the year</option>
+        <option value="pages">Read a number of pages</option>
         <option value="total">Reach a total by the end of the year</option>
         <option value="limit">Avoid it or limit it</option>
       </select>
@@ -82,7 +117,7 @@
     <div class="row fields">
       <label><span id="nLabel"></span><input name="n" type="number" required inputmode="decimal"></label>
       <label id="unitBox">Counted in<input name="unit" maxlength="20" placeholder="books, km, hours" autocomplete="off"></label>
-      <label id="perBox">In each<select name="per"><option>week</option><option>month</option><option>year</option></select></label>
+      <label id="perBox">In each<select name="per"><option>day</option><option>week</option><option>month</option><option>year</option></select></label>
     </div>
     <p class="muted" id="kindHint"></p>
     <label>Start date<input name="start" type="date" required></label>
