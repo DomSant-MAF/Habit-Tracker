@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Habit Tracker</title>
+<meta name="theme-color" content="#f3f6f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1a1e" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Habits">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="icon" href="icons/192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header class="row between">
+    <div><h1 id="headline">Habit Tracker</h1><p class="muted" id="subhead"></p></div>
+    <button class="primary" id="add" aria-label="Add a habit">Add habit</button>
+  </header>
+  <p id="notice" class="bad" role="alert" hidden></p>
+  <div class="card banner" id="install" hidden>
+    <h2>Install this app first</h2>
+    <p class="muted">Tap Safari's Share button, then <strong>Add to Home Screen</strong>, and open it from the new icon. Habits you add here in Safari won't carry over to the installed app.</p>
+  </div>
+  <div class="card banner" id="remind" hidden>
+    <h2>Time to save a backup</h2>
+    <p class="muted">Your habits are only on this device. A backup lets you get them back if you lose it.</p>
+    <div class="row"><button class="primary" id="backupNow">Save a backup</button><button id="later">Not now</button></div>
+  </div>
+
+  <section id="view-today">
+    <div class="row daybar" id="daybar">
+      <button id="dayBack" aria-label="Previous day">‹</button>
+      <input type="date" id="day" aria-label="Day to log">
+      <button id="dayOn" aria-label="Next day">›</button>
+      <button id="today">Today</button>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section id="view-progress" hidden>
+    <div class="row daybar">
+      <button id="prev" aria-label="Previous year">‹</button><strong id="year"></strong><button id="next" aria-label="Next year">›</button>
+    </div>
+    <div id="charts"></div>
+  </section>
+
+  <section id="view-settings" hidden>
+    <div class="card">
+      <h2>Backup</h2>
+      <p class="muted">A backup is a file with all your habits and entries. Save it somewhere safe, such as iCloud Drive. Restoring one replaces what is here.</p>
+      <div class="row"><button id="export">Save a backup</button><button id="import">Restore a backup</button></div>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+    </div>
+    <div class="card">
+      <h2>About your data</h2>
+      <p class="muted">Your habits are stored only on this device. Nothing is sent anywhere. Deleting the app deletes them, so keep a backup.</p>
+      <p class="muted" id="offline">Getting ready to work offline…</p>
+    </div>
+  </section>
+</main>
+
+<nav aria-label="Main">
+  <button data-view="today">Today</button><button data-view="progress">Progress</button><button data-view="settings">Settings</button>
+</nav>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form id="form" method="dialog">
+    <h2 id="dlgTitle"></h2>
+    <label>Habit<input name="name" required maxlength="60" placeholder="e.g. Exercise" autocomplete="off"></label>
+    <label>Category (optional)<input name="category" maxlength="30" list="cats" placeholder="e.g. Health" autocomplete="off"></label>
+    <datalist id="cats"></datalist>
+    <label id="kindBox">Type of goal
+      <select name="kind">
+        <option value="days">Do it on some days each week</option>
+        <option value="times">Do it some times each month</option>
+        <option value="total">Reach a total by the end of the year</option>
+        <option value="limit">Avoid it or limit it</option>
+      </select>
+    </label>
+    <div class="row fields">
+      <label><span id="nLabel"></span><input name="n" type="number" required inputmode="decimal"></label>
+      <label id="unitBox">Counted in<input name="unit" maxlength="20" placeholder="books, km, hours" autocomplete="off"></label>
+      <label id="perBox">In each<select name="per"><option>week</option><option>month</option><option>year</option></select></label>
+    </div>
+    <p class="muted" id="kindHint"></p>
+    <label>Start date<input name="start" type="date" required></label>
+    <div class="row actions"><button type="button" id="cancel">Cancel</button><button class="primary">Save habit</button></div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
