@@ -1,6 +1,6 @@
 // Keeps a full copy of the app on the device so it opens without a connection.
 // The next two lines are written by scripts/stamp.mjs.
-const VERSION = '08f91230f51f';
+const VERSION = '5a842353b88c';
 const FILES = ["app.js","game.js","icons/180.png","icons/192.png","icons/512.png","index.html","logic.js","manifest.webmanifest","rewards.js","store.js","style.css"];
 const CACHE = 'habits-' + VERSION;
 

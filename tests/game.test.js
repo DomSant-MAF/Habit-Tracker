@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bookInfo, cleanReading, score, streak, withReading } from '../docs/game.js';
-import { addDays, cleanHabit } from '../docs/logic.js';
+import { addDays, cleanHabit, progress } from '../docs/logic.js';
 // 4 January 2027 is a Monday.
 const make = (meta, log = {}) => cleanHabit({ id: 'h1', meta: { name: 'Test', start: '2027-01-04', unit: 'books', per: 'week', ...meta }, log });
 const weeks = (hits, n = 3) => Object.fromEntries(hits.flatMap(w => Array.from({ length: n }, (_, i) => [addDays('2027-01-04', w * 7 + i), 1])));
@@ -61,4 +61,18 @@ test('score gives goal bonus, milestones, badges and keeps points from deleted h
 test('damaged reading data is refused and old data still loads', () => {
   assert.deepEqual(cleanReading({}), { books: [], sessions: [] });
   for (const bad of [{ from: 9, to: 2 }, { book: 'zzz' }, { day: 'x' }, { from: 0, to: 5 }]) assert.throws(() => cleanReading({ books: reading.books, sessions: [{ ...reading.sessions[0], ...bad }] }));
+});
+test('pages on some days a week count the days that reach the pages', () => {
+  const goal = (log, more) => make({ kind: 'pages', n: 50, per: 'day', days: 5, ...more }, log), d = i => addDays('2027-01-04', i);
+  const five = { [d(0)]: 50, [d(1)]: 60, [d(2)]: 50, [d(4)]: 50, [d(6)]: 90, [d(3)]: 49 };
+  let s = streak(goal(five), '2027-01-11');
+  assert.equal(s.length, 1); assert.equal(s.unit, 'week'); assert.equal(s.points, 10);
+  assert.equal(streak(goal({ [d(0)]: 250 }), '2027-01-11').length, 0);
+  const p = progress(goal(five), 2027, '2027-01-11');
+  assert.equal(p.actual, 5); assert.equal(p.target, Math.round(5 * 362 / 7)); assert.equal(p.state, 'ontrack');
+  // Changing from every day to 5 days a week today keeps the daily streak's points.
+  const daily = Object.fromEntries(Array.from({ length: 7 }, (_, i) => [d(i), 50]));
+  const before = streak(goal(daily, { days: 7 }), '2027-01-11').points;
+  assert.equal(streak(goal(daily, { was: [{ to: '2027-01-10', n: 50, per: 'day', days: 7 }] }), '2027-01-11').points, before);
+  assert.equal(make({ kind: 'pages', n: 5, per: 'week', days: 3 }).meta.days, 7);
 });

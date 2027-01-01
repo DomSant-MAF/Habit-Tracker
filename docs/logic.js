@@ -9,15 +9,24 @@ export const validKey = k => typeof k === 'string' && /^\d{4}-\d\d-\d\d$/.test(k
 const round = n => Math.round(n * 100) / 100;
 
 /* A habit is { id, meta, log }.
-   meta: { kind, name, n, per, unit, category, start, linked, was }
+   meta: { kind, name, n, per, unit, category, start, days, linked, was }
      kind 'days'  - done on n days per week        kind 'times' - done n times per month
      kind 'pages' - read n pages per day, week, month or year
      kind 'total' - reach n units by 31 December   kind 'limit' - no more than n per week, month or year
+   days: for pages per day, how many days a week it should happen (7 is every day)
    linked: whether a goal counted in books includes books finished in the reading log
-   was:  earlier goals, as [{ to, n, per }], so past streaks keep the goal they were earned with
+   was:  earlier goals, as [{ to, n, per, days }], so past streaks keep the goal they were earned with
    log:  { 'YYYY-MM-DD': amount } */
 
 export const valueOn = (h, key) => h.log[key] || 0;
+// The goal as it was on a given day, so changing it later does not undo what was earned under the old one.
+export const goalOn = (meta, day) => ({ ...meta, ...(meta.was || []).find(w => w.to >= day) });
+// True for goals like "50 pages a day, 5 days a week", which count days that reach the pages.
+export const someDays = m => m.kind === 'pages' && m.per === 'day' && m.days < 7;
+const asDays = h => ({ ...h, meta: { ...h.meta, kind: 'days', n: h.meta.days }, log: Object.fromEntries(Object.entries(h.log).filter(([k, v]) => {
+  const goal = goalOn(h.meta, k);
+  return v >= (goal.per === 'day' ? goal.n : h.meta.n);
+}).map(([k]) => [k, 1])) });
 
 // The share of the goal that falls between two dates (inclusive), within one year.
 export function share(meta, from, to, yearStart) {
@@ -38,6 +47,7 @@ export function share(meta, from, to, yearStart) {
 }
 
 export function progress(h, year, today) {
+  if (someDays(h.meta)) h = asDays(h);
   const { meta } = h, first = `${year}-01-01`, end = `${year}-12-31`;
   if (meta.start > end) return { state: 'inactive' };
   const start = meta.start > first ? meta.start : first;
@@ -99,8 +109,9 @@ export function cleanHabit(h) {
   if (typeof h?.id !== 'string' || !/^[\w-]{1,64}$/.test(h.id) || !text(m?.name, 60) || !KINDS.includes(m.kind) || !validKey(m.start) ||
       !Number.isFinite(n) || n > max || n < 0 || (n === 0 && m.kind !== 'limit') ||
       (PERS[m.kind] && !PERS[m.kind].includes(m.per))) throw new Error('Unusable habit');
+  const week = (x, per) => (m.kind === 'pages' && per === 'day' && Number.isInteger(x) && x >= 1 && x <= 7 ? x : 7);
   const was = (Array.isArray(m.was) ? m.was : []).filter(w => validKey(w?.to) && Number.isFinite(w.n) && w.n >= 0 && (!PERS[m.kind] || PERS[m.kind].includes(w.per)))
-    .map(w => ({ to: w.to, n: w.n, per: PERS[m.kind] ? w.per : '' }));
+    .map(w => ({ to: w.to, n: w.n, per: PERS[m.kind] ? w.per : '', days: week(w.days, w.per) }));
   const log = {};
   for (const [k, v] of Object.entries(h.log || {})) {
     if (!validKey(k) || !Number.isFinite(v) || v < 0) throw new Error('Unusable entry');
@@ -108,6 +119,6 @@ export function cleanHabit(h) {
   }
   return { id: h.id, meta: {
     kind: m.kind, name: text(m.name, 60), n, per: PERS[m.kind] ? m.per : '', unit: m.kind === 'total' ? text(m.unit, 20) || 'units' : '',
-    category: text(m.category, 30), start: m.start, linked: m.linked !== false, was,
+    category: text(m.category, 30), start: m.start, days: week(m.days, m.per), linked: m.linked !== false, was,
   }, log };
 }

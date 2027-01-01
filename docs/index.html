@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Habit Tracker</title>
-<meta name="theme-color" content="#f3f6f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1a1e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f1f5ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1024" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-title" content="Habits">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/180.png">
@@ -119,6 +119,9 @@
       <label id="unitBox">Counted in<input name="unit" maxlength="20" placeholder="books, km, hours" autocomplete="off"></label>
       <label id="perBox">In each<select name="per"><option>day</option><option>week</option><option>month</option><option>year</option></select></label>
     </div>
+    <label id="daysBox">On how many days a week?
+      <select name="days"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option value="7">7 (every day)</option></select>
+    </label>
     <p class="muted" id="kindHint"></p>
     <label>Start date<input name="start" type="date" required></label>
     <div class="row actions"><button type="button" id="cancel">Cancel</button><button class="primary">Save habit</button></div>

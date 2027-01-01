@@ -17,7 +17,7 @@ Install it before you add any habits. Safari and the installed app keep separate
 | Days each week | Exercise 3 days a week |
 | Times each month | Call family twice a month |
 | Books in the year | Finish 50 books |
-| Pages | Read 20 pages a day, or any number a week, month or year |
+| Pages | Read 50 pages a day, 5 days a week, or any number a week, month or year |
 | Total for the year | Run 500 km |
 | Avoid or limit | No more than 2 takeaways a week, or none at all |
 
@@ -26,6 +26,8 @@ Your total so far is compared with where you should be by today, so a strong wee
 ## Reading
 
 Tap **Log reading**, choose a book, and enter the page you started on and the page you finished on. The next time, the start page is filled in for you. Use **Add another** to log several books. When you reach the last page or tick **I finished this book**, it counts towards your goal for books in the year and goes on your bookshelf.
+
+With a goal like 50 pages a day, 5 days a week, a day counts once you reach 50 pages, and progress is shown in days.
 
 ## Points, streaks and badges
 

@@ -1,5 +1,5 @@
 // Reading, streaks, points and badges. All worked out from the log, so correcting a past day corrects these too.
-import { addDays, daysBetween, progress, share, toKey, valueOn } from './logic.js';
+import { addDays, daysBetween, goalOn, progress, share, someDays, toKey, valueOn } from './logic.js';
 
 // ---- Reading ----
 // A book is { id, title, pages }. A session is { id, day, book, from, to, fin }; fin means the book was finished.
@@ -27,9 +27,7 @@ export function withReading(h, sessions) {
 // ---- Streaks ----
 const BASE = { day: 2, week: 10, month: 40 }, SAVER_EVERY = { day: 7, week: 4, month: 4 }, MAX_SAVERS = 2;
 export const GOAL_BONUS = 100;
-// The goal as it was on a given day, so changing it later does not undo an earlier streak.
-const goalOn = (meta, day) => ({ ...meta, ...(meta.was || []).find(w => w.to >= day) });
-const basis = m => (m.kind === 'days' ? 'week' : m.kind === 'times' ? 'month' : m.kind === 'total' || m.per === 'year' ? 'pace' : m.per);
+const basis = m => (m.kind === 'days' || someDays(m) ? 'week' : m.kind === 'times' ? 'month' : m.kind === 'total' || m.per === 'year' ? 'pace' : m.per);
 function periodEnd(unit, day) {
   if (unit === 'day') return day;
   const [y, m, d] = day.split('-').map(Number);
@@ -37,6 +35,7 @@ function periodEnd(unit, day) {
 }
 const periodStart = (unit, end) => (unit === 'day' ? end : unit === 'week' ? addDays(end, -6) : end.slice(0, 8) + '01');
 function sum(h, from, to) { let n = 0; for (let k = from; k <= to; k = addDays(k, 1)) n += valueOn(h, k); return Math.round(n * 100) / 100; }
+function daysReaching(h, pages, from, to) { let n = 0; for (let k = from; k <= to; k = addDays(k, 1)) if (valueOn(h, k) >= pages) n++; return n; }
 
 export function streak(h, today) {
   const r = { length: 0, best: 0, bestDays: 0, savers: 0, points: 0, unit: 'week', pace: false, now: null };
@@ -56,8 +55,9 @@ export function streak(h, today) {
       need = limit ? Math.ceil(exact - 1e-9) : Math.floor(exact + 1e-9);
       neutral = need < 1 && !limit;
     } else {
-      done = sum(h, from, through);
-      need = limit || active === length ? goal.n : Math.ceil(goal.n * active / length);
+      const target = someDays(goal) ? goal.days : goal.n;
+      done = someDays(goal) ? daysReaching(h, goal.n, from, through) : sum(h, from, through);
+      need = limit || active === length ? target : Math.ceil(target * active / length);
     }
     const hit = !neutral && (limit ? over && done <= need : done >= need);
     if (!over) r.now = { done, need, hit, limit, end };

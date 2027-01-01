@@ -1,4 +1,4 @@
-import { addDays, daysBetween, localKey, onTrack, progress, toKey, toMs, validKey, valueOn } from './logic.js';
+import { addDays, daysBetween, localKey, onTrack, progress, someDays, toKey, toMs, validKey, valueOn } from './logic.js';
 import { LEVELS, BADGES, bookInfo, countsBooks, isReading, pagesIn, score, withReading } from './game.js';
 import { celebrate, esc, growBars, num, plural, rewardsView, saverText, shelf, streakText } from './rewards.js';
 import { addSession, all, backupDay, cleanData, load, onChange, remove, removeBook, removeSession, restore, saveBook, saveEntry, saveMeta, saveSeen, setBackupDay, snapshot, store } from './store.js';
@@ -19,13 +19,15 @@ const LABEL = {
 };
 const LIMIT_LABEL = { ontrack: 'Within your limit', reached: 'Stayed within your limit', slipping: 'Slightly over', behind: 'Over your limit so far', missed: 'Went over your limit' };
 const label = (h, p) => h.meta.kind === 'limit' && h.meta.n === 0 && onTrack(p) ? [p.actual ? 'On track' : 'None so far', 'good'] : [(h.meta.kind === 'limit' && LIMIT_LABEL[p.state]) || LABEL[p.state][0], LABEL[p.state][1]];
-const amount = (h, n) => h.meta.kind === 'total' ? `${num(n)} ${h.meta.unit}` : h.meta.kind === 'pages' ? plural(n, 'page') : plural(n, h.meta.kind === 'days' ? 'day' : 'time');
+// What a goal counts: pages a day on some days a week is counted in days.
+const kindOf = m => (someDays(m) ? 'days' : m.kind);
+const amount = (h, n) => someDays(h.meta) ? plural(n, 'day') : h.meta.kind === 'total' ? `${num(n)} ${h.meta.unit}` : h.meta.kind === 'pages' ? plural(n, 'page') : plural(n, h.meta.kind === 'days' ? 'day' : 'time');
 
-function goalText({ kind, n, per, unit }) {
+function goalText({ kind, n, per, unit, days }) {
   if (kind === 'days') return n === 7 ? 'Every day' : `${plural(n, 'day')} a week`;
   if (kind === 'times') return `${plural(n, 'time')} a month`;
   if (kind === 'total') return `${num(n)} ${unit} in the year`;
-  if (kind === 'pages') return `${plural(n, 'page')} a ${per}`;
+  if (kind === 'pages') return `${plural(n, 'page')} a ${per}${days < 7 ? `, ${plural(days, 'day')} a week` : ''}`;
   return n === 0 ? 'Avoid completely' : `No more than ${num(n)} a ${per}`;
 }
 function advice(h, p) {
@@ -42,10 +44,10 @@ function advice(h, p) {
   }
   if (p.state === 'reached') return p.actual > p.target ? `You beat your goal by ${amount(h, p.actual - p.target)}.` : 'You hit your goal exactly.';
   if (p.state === 'missed') return `Finished ${amount(h, p.left)} short, at ${Math.floor(p.actual / p.target * 100)}% of your goal.`;
-  if (h.meta.kind === 'days' && p.left > p.daysLeft) return `The most you can still finish with is ${Math.floor(p.best * 100)}% of your goal.`;
+  if (kindOf(h.meta) === 'days' && p.left > p.daysLeft) return `The most you can still finish with is ${Math.floor(p.best * 100)}% of your goal.`;
   if (p.daysLeft < 7) return `${amount(h, p.left)} to go by 31 December.`;
   const up = n => Math.ceil(n * 10 - 1e-9) / 10, week = p.left / p.daysLeft * 7, month = p.left / p.daysLeft * 365 / 12;
-  const rate = h.meta.kind === 'days' || (h.meta.kind !== 'times' && week >= 1) ? `${amount(h, up(week))} a week` : `${amount(h, up(month))} a month`;
+  const rate = kindOf(h.meta) === 'days' || (h.meta.kind !== 'times' && week >= 1) ? `${amount(h, up(week))} a week` : `${amount(h, up(month))} a month`;
   const finish = p.elapsed >= 14 ? ` At your pace so far, you'd finish the year on about ${num(Math.round(p.actual / p.elapsed * p.days))}.` : '';
   return `Average ${rate} from here to reach your goal.${finish}`;
 }
@@ -79,7 +81,8 @@ function journey(h, p) {
     const when = s.unit === 'day' ? 'today' : `this ${s.unit}`;
     next = limit ? (h.meta.n ? `${num(s.now.done)} of ${num(s.now.need)} used ${when}` : '') : s.now.hit ? `Goal met ${when}` : `${num(s.now.done)} of ${amount(h, s.now.need)} ${when}`;
   }
-  const bits = [s.length ? `<span class="flame">🔥 ${streakText(s)}</span>` : '', next ? `<span>${esc(next)}</span>` : '', s.savers ? `<span>${saverText(s)}</span>` : ''].filter(Boolean).join('');
+  const read = someDays(h.meta) ? `${num(valueOn(h, day))} of ${plural(h.meta.n, 'page')} ${day === today ? 'today' : 'that day'}` : '';
+  const bits = [read ? `<span>${read}</span>` : '', s.length ? `<span class="flame">🔥 ${streakText(s)}</span>` : '', next ? `<span>${esc(next)}</span>` : '', s.savers ? `<span>${saverText(s)}</span>` : ''].filter(Boolean).join('');
   return `<div class="journey">${bar}${books}${bits ? `<p class="bits muted">${bits}</p>` : ''}</div>`;
 }
 const pageText = s => s.to ? `pages ${num(s.from)} to ${num(s.to)} (${plural(pagesIn(s), 'page')})${s.fin ? ', finished' : ''}` : 'finished';
@@ -132,7 +135,7 @@ function yearMap(h, p) {
   for (let k = `${year}-01-01`, i = offset; k.startsWith(year + '-'); k = addDays(k, 1), i++) {
     const x = Math.floor(i / 7) * 12, y = 14 + (i % 7) * 12, v = valueOn(h, k), open = k >= h.meta.start && k <= today;
     if (k.slice(5, 7) !== month) { month = k.slice(5, 7); out += `<text x="${x}" y="9">${nice(k, { month: 'short' })}</text>`; }
-    out += `<rect x="${x}" y="${y}" width="10" height="10" rx="2" class="${open ? (v ? 'hit' : '') : 'off'}"${open ? ` data-d="${k}"` : ''}${open && v ? ` fill-opacity="${(0.35 + 0.65 * v / max).toFixed(2)}"` : ''}><title>${esc(`${nice(k)}: ${open && v ? amount(h, v) : 'nothing logged'}`)}</title></rect>`;
+    out += `<rect x="${x}" y="${y}" width="10" height="10" rx="2" class="${open ? (v ? 'hit' : '') : 'off'}"${open ? ` data-d="${k}"` : ''}${open && v ? ` fill-opacity="${(0.35 + 0.65 * v / max).toFixed(2)}"` : ''}><title>${esc(`${nice(k)}: ${open && v ? (h.meta.kind === 'pages' ? plural(v, 'page') : amount(h, v)) : 'nothing logged'}`)}</title></rect>`;
   }
   return `<p class="chartname">Every day <span class="muted">(tap a day to change it)</span></p><div class="scroll"><svg class="map" viewBox="-1 0 648 99" role="img" aria-label="${esc(`${h.meta.name}, ${amount(h, p.actual)} logged in ${year}`)}">${out}</svg></div>`;
 }
@@ -234,6 +237,7 @@ function showKind() {
   $('perBox').hidden = !['limit', 'pages'].includes(f.kind.value);
   f.per.options[0].hidden = f.per.options[0].disabled = f.kind.value !== 'pages';
   if (f.kind.value !== 'pages' && f.per.value === 'day') f.per.value = 'week';
+  $('daysBox').hidden = f.kind.value !== 'pages' || f.per.value !== 'day';
 }
 function openForm(h) {
   editing = h || null;
@@ -246,20 +250,25 @@ function openForm(h) {
   f.start.value = today.slice(5, 7) === '12' ? `${+today.slice(0, 4) + 1}-01-01` : today;
   if (m) for (const k of ['name', 'category', 'kind', 'n', 'unit', 'start']) f[k].value = m[k];
   f.per.value = m?.per || 'week';
+  f.days.value = m?.days || 7;
   if (m && countsBooks(m)) f.kind.value = 'books';
   showKind();
   $('dlg').showModal();
 }
 $('add').onclick = () => openForm();
 $('cancel').onclick = () => $('dlg').close();
-$('form').elements.kind.onchange = showKind;
+$('form').elements.kind.onchange = () => { const f = $('form').elements; showKind(); if (f.kind.value === 'pages') { f.per.value = 'day'; showKind(); } };
+$('form').elements.per.onchange = showKind;
 $('form').onsubmit = e => {
   const f = e.target.elements;
   for (const box of [f.name, f.unit]) box.value = box.value.trim();
   if (!e.target.checkValidity()) { e.preventDefault(); e.target.reportValidity(); return; }
   const shelfGoal = f.kind.value === 'books', old = editing && store.habits[editing.id].meta;
-  const meta = { kind: shelfGoal ? 'total' : f.kind.value, name: f.name.value, category: f.category.value, n: +f.n.value, per: f.per.value, unit: shelfGoal ? old?.unit || 'books' : f.unit.value, start: f.start.value, linked: old ? old.linked : true, was: old?.was || [] };
-  if (old && (old.n !== meta.n || (old.per && old.per !== meta.per))) meta.was = [...meta.was.filter(w => w.to < addDays(today, -1)), { to: addDays(today, -1), n: meta.was.find(w => w.to === addDays(today, -1))?.n ?? old.n, per: meta.was.find(w => w.to === addDays(today, -1))?.per ?? old.per }];
+  const meta = { kind: shelfGoal ? 'total' : f.kind.value, name: f.name.value, category: f.category.value, n: +f.n.value, per: ['limit', 'pages'].includes(f.kind.value) ? f.per.value : '', days: f.kind.value === 'pages' && f.per.value === 'day' ? +f.days.value : 7, unit: shelfGoal ? old?.unit || 'books' : f.unit.value, start: f.start.value, linked: old ? old.linked : true, was: old?.was || [] };
+  if (old && ['n', 'per', 'days'].some(k => old[k] !== meta[k])) { // Days before today keep the goal they had.
+    const to = addDays(today, -1);
+    if (!meta.was.some(w => w.to === to)) meta.was = [...meta.was, { to, n: old.n, per: old.per, days: old.days }];
+  }
   if (!editing) year = Math.max(+today.slice(0, 4), +meta.start.slice(0, 4));
   saveMeta(editing?.id || crypto.randomUUID(), meta);
   if (!backupDay()) setBackupDay(today);
